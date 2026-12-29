@@ -331,7 +331,10 @@ func (r *Register) BuildBoard(today Date) Board {
 		case sv.LastResult == ResultFail:
 			add(BoardItem{Level: LevelOverdue, Area: "survey", MachineID: m.ID, Clinic: m.Clinic, Subject: name, What: sv.Why})
 		default:
-			add(BoardItem{Level: LevelInfo, Area: "survey", MachineID: m.ID, Clinic: m.Clinic, Subject: name, What: sv.Why, Due: sv.Last})
+			// No Due date here: a survey has no computed "next due", and the last
+			// survey date already rides in What. Putting a past date in Due made the
+			// board read "today · <old date>" (DaysLeft 0), which is misleading.
+			add(BoardItem{Level: LevelInfo, Area: "survey", MachineID: m.ID, Clinic: m.Clinic, Subject: name, What: sv.Why})
 		}
 	}
 
