@@ -1,0 +1,142 @@
+/* Tool-specific styles for the AERB e-LORA X-ray Service & QA Register.
+   Built on the shared Open MSME design system in style.css. Phone-first:
+   every row stacks with its own labels at a phone width so no number is cut. */
+
+textarea {
+  width:100%; font:inherit; font-size:.95rem; padding:11px 13px; border-radius:9px;
+  border:1px solid var(--line-2); background:var(--surface); color:var(--ink); resize:vertical;
+}
+textarea:focus { outline:2px solid var(--tool); outline-offset:1px; border-color:var(--tool); }
+
+.inlinefield { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:14px 0; }
+.inlinefield > label { margin:0; }
+.inlinefield .inp, .inlinefield select { width:auto; }
+.checkline label { display:flex; align-items:center; gap:8px; font-weight:500; color:var(--ink); }
+.checkline input { width:auto; }
+.nomargin { margin:0; }
+.subhead { margin:24px 0 10px; font-size:1rem; border-top:1px solid var(--line); padding-top:18px; }
+
+.cols.twocol { grid-template-columns:1fr; }
+@media (min-width:860px){ .cols.twocol { grid-template-columns:1fr 1fr; align-items:start; } }
+
+/* draft banner */
+.draftbar { margin:18px 0 0; padding:12px 16px; border-radius:var(--radius); font-size:.9rem;
+  background:color-mix(in srgb,var(--warn) 14%,var(--surface)); border:1px solid color-mix(in srgb,var(--warn) 40%,var(--line)); color:var(--ink); }
+.draftbar strong { color:var(--warn); }
+
+/* counts strip */
+.counts { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0; }
+.count { flex:1 1 120px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px; }
+.count .n { font-size:1.6rem; font-weight:800; font-variant-numeric:tabular-nums; line-height:1; }
+.count .k { font-size:.76rem; color:var(--ink-2); margin-top:4px; }
+.count.has-overdue { border-color:color-mix(in srgb,var(--bad) 45%,var(--line)); }
+.count.has-overdue .n { color:var(--bad); }
+.count.has-nodate { border-color:color-mix(in srgb,var(--warn) 45%,var(--line)); }
+.count.has-nodate .n { color:var(--warn); }
+
+/* board + record lists */
+.scrollbox { max-height:520px; overflow:auto; }
+.item { display:grid; grid-template-columns:auto 1fr auto; gap:4px 12px; align-items:start;
+  padding:13px 0; border-bottom:1px solid var(--line); }
+.item:last-child { border-bottom:none; }
+.item .badge { grid-row:1 / span 2; align-self:center; }
+.item .subject { font-weight:700; }
+.item .what { color:var(--ink-2); font-size:.9rem; grid-column:2 / 4; }
+.item .when { font-family:var(--mono); font-size:.8rem; color:var(--ink-3); white-space:nowrap; text-align:right; }
+.item .clinic { font-family:var(--mono); font-size:.72rem; color:var(--ink-3); }
+
+/* a tap target for a machine row */
+.mrow { display:grid; grid-template-columns:1fr auto; gap:4px 12px; align-items:center;
+  padding:12px 0; border-bottom:1px solid var(--line); cursor:pointer; }
+.mrow:last-child { border-bottom:none; }
+.mrow:hover { background:var(--surface-2); }
+.mrow[aria-selected=true] { background:color-mix(in srgb,var(--tool) 9%,var(--surface)); }
+.mrow .nm { font-weight:600; }
+.mrow .meta { font-family:var(--mono); font-size:.74rem; color:var(--ink-3); }
+.mrow .mbadges { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+.clinic-group { font-family:var(--mono); font-size:.76rem; color:var(--tool-text); font-weight:700;
+  margin:16px 0 4px; letter-spacing:.02em; }
+.clinic-group:first-child { margin-top:6px; }
+
+/* level badges */
+.badge { display:inline-flex; align-items:center; gap:5px; font-size:.72rem; font-weight:700;
+  padding:3px 9px; border-radius:999px; font-family:var(--mono); white-space:nowrap;
+  border:1px solid var(--line-2); background:var(--surface-2); color:var(--ink); }
+.badge::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--ink-3); }
+.badge.overdue { background:color-mix(in srgb,var(--bad) 14%,var(--surface)); border-color:color-mix(in srgb,var(--bad) 40%,var(--line)); color:var(--bad); }
+.badge.overdue::before { background:var(--bad); }
+.badge.nodate { background:color-mix(in srgb,var(--warn) 14%,var(--surface)); border-color:color-mix(in srgb,var(--warn) 40%,var(--line)); color:var(--warn); }
+.badge.nodate::before { background:var(--warn); }
+.badge.d30, .badge.d60, .badge.d90 { background:color-mix(in srgb,var(--warn) 10%,var(--surface)); color:var(--warn); }
+.badge.d30::before, .badge.d60::before, .badge.d90::before { background:var(--warn); }
+.badge.ok { background:color-mix(in srgb,var(--ok) 12%,var(--surface)); border-color:color-mix(in srgb,var(--ok) 36%,var(--line)); color:var(--ok); }
+.badge.ok::before { background:var(--ok); }
+.badge.info { color:var(--ink-2); }
+.badge.info::before { background:var(--ink-3); }
+
+.empty { color:var(--ink-2); padding:22px 0; text-align:center; }
+.empty strong { color:var(--ink); }
+.item.clickable, .item.clickable * { cursor:pointer; }
+.item.clickable:hover { background:var(--surface-2); }
+
+/* flash / status line */
+.flash { margin:16px 0; padding:11px 15px; border-radius:var(--radius); font-size:.9rem;
+  background:color-mix(in srgb,var(--ok) 12%,var(--surface)); border:1px solid color-mix(in srgb,var(--ok) 35%,var(--line)); color:var(--ink); }
+.flash.flash-bad { background:color-mix(in srgb,var(--bad) 12%,var(--surface)); border-color:color-mix(in srgb,var(--bad) 40%,var(--line)); }
+.btn-sm { padding:5px 10px; font-size:.8rem; }
+
+/* report */
+.report-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.report-draft { display:inline-block; font-family:var(--mono); font-size:.74rem; font-weight:700; letter-spacing:.08em;
+  color:var(--warn); border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line)); border-radius:6px; padding:2px 8px; margin-left:8px; }
+.rep-grid { display:grid; grid-template-columns:1fr; gap:12px; margin:14px 0; }
+@media (min-width:640px){ .rep-grid { grid-template-columns:repeat(3,1fr); } }
+.rep-cell { background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius); padding:14px; }
+.rep-cell .k { font-size:.74rem; color:var(--ink-2); text-transform:uppercase; letter-spacing:.03em; }
+.rep-cell .v { font-size:1.05rem; font-weight:700; margin:4px 0; }
+.rep-cell .d { font-size:.84rem; color:var(--ink-2); }
+.rep-meta { font-size:.86rem; color:var(--ink-2); }
+.rep-meta dt { font-weight:700; color:var(--ink); margin-top:8px; }
+.rep-meta dd { margin:0 0 2px; }
+.histtable { width:100%; border-collapse:collapse; font-size:.86rem; margin-top:8px; }
+.histtable th, .histtable td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+.histtable .superseded td { color:var(--ink-3); text-decoration:line-through; }
+.histtable .correction td { background:color-mix(in srgb,var(--tool) 6%,var(--surface)); }
+.tiny { font-size:.78rem; color:var(--ink-3); }
+.src { font-size:.78rem; color:var(--ink-3); margin:4px 0; word-break:break-word; }
+.limits-table { width:100%; border-collapse:collapse; font-size:.84rem; margin-top:6px; }
+.limits-table th, .limits-table td { text-align:left; padding:6px; border-bottom:1px solid var(--line); }
+.limits-table td.num { text-align:right; font-family:var(--mono); font-variant-numeric:tabular-nums; }
+
+.lookalike { border-left-color:var(--bad); }
+
+/* phone: stack every grid row so nothing is cut mid-digit or pushed off-screen */
+@media (max-width:560px){
+  .item { grid-template-columns:1fr; }
+  .item .badge { grid-row:auto; align-self:start; justify-self:start; }
+  .item .what { grid-column:1; }
+  .item .when { text-align:left; }
+  .mrow { grid-template-columns:1fr; }
+  .mrow .mbadges { justify-content:flex-start; }
+  .row2 { grid-template-columns:1fr; }
+
+  /* the history table becomes stacked cards: each row a block, each cell on its
+     own line with its column name, so no column is cut off (trap: a table on a
+     phone). The scrollbox no longer needs to scroll sideways. */
+  .histtable, .histtable tbody, .histtable tr, .histtable td { display:block; width:auto; }
+  .histtable thead { position:absolute; left:-9999px; }
+  .histtable tr { border:1px solid var(--line); border-radius:var(--radius); padding:8px 10px; margin-bottom:10px; }
+  .histtable td { border:none; padding:3px 0; display:flex; gap:8px; }
+  .histtable td[data-label]::before { content:attr(data-label); flex:0 0 42%; font-weight:700; color:var(--ink-2); }
+  .histtable td[data-label=""]::before { content:none; }
+  .histtable .superseded td { text-decoration:none; }
+  .histtable .superseded { opacity:.6; }
+  .histtable .superseded td[data-label="What"]::after { content:" (superseded)"; color:var(--ink-3); font-weight:400; }
+  .report-head { gap:8px; }
+}
+
+/* print: just the report, clean */
+@media print {
+  .tabs, .draftbar, .report-head .btnrow, #record-form, .hero .who { display:none; }
+  .scrollbox { max-height:none; overflow:visible; }
+}

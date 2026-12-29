@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>AERB e-LORA X-ray Service &amp; QA Register · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> X-ray Service &amp; QA <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Diagnostic radiology service &amp; QA · India</p>
+    <h1>AERB e-LORA X-ray service &amp; QA register</h1>
+    <p class="lede">For a service engineer who keeps diagnostic X-ray units running across many clinics. One register per machine: its e-LORA licence, its quality-assurance tests, its radiation-protection surveys and its service visits. See what is due, and leave a clinic-ready compliance report after each visit. The log is append-only and hash-chained.</p>
+    <div class="who">
+      <span class="pill">Radiography · CT · mammography · dental · C-arm · DEXA</span>
+      <span class="pill reg">AERB e-LORA licence · QA every 2 years and after repairs</span>
+      <span class="pill">Runs on your machine · nothing leaves it</span>
+    </div>
+  </section>
+
+  <p class="draftbar" id="draftbar" role="status" hidden></p>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="due" aria-pressed="true">What&rsquo;s due</button>
+    <button type="button" data-tab="machines" aria-pressed="false">Machines &amp; reports</button>
+    <button type="button" data-tab="data" aria-pressed="false">Settings &amp; data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- DUE BOARD -->
+  <section class="tabpanel" data-panel="due">
+    <div class="field inlinefield">
+      <label for="asof">As of <span class="hint">leave at today, or look ahead</span></label>
+      <div class="inp"><input type="date" id="asof"></div>
+    </div>
+    <div class="counts" id="counts"></div>
+    <div id="board"></div>
+  </section>
+
+  <!-- MACHINES -->
+  <section class="tabpanel" data-panel="machines" hidden>
+    <div class="cols twocol">
+      <div>
+        <section class="card">
+          <h2 id="machine-form-title">Add a machine</h2>
+          <form id="machine-form" autocomplete="off">
+            <input type="hidden" id="m-id" value="0">
+            <div class="field">
+              <label for="m-clinic">Clinic <span class="hint">the hospital or clinic it is installed at</span></label>
+              <input type="text" id="m-clinic" list="clinic-list" required>
+              <datalist id="clinic-list"></datalist>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="m-label">Room / local name</label>
+                <input type="text" id="m-label" placeholder="OPG Room 2">
+              </div>
+              <div class="field">
+                <label for="m-modality">Equipment type</label>
+                <select id="m-modality"></select>
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field"><label for="m-make">Make</label><input type="text" id="m-make"></div>
+              <div class="field"><label for="m-model">Model</label><input type="text" id="m-model"></div>
+            </div>
+            <div class="field">
+              <label for="m-serial">Serial number <span class="hint">two units with the same serial at a clinic are refused</span></label>
+              <input type="text" id="m-serial">
+            </div>
+            <div class="row2">
+              <div class="field"><label for="m-elora">e-LORA registration no.</label><input type="text" id="m-elora"></div>
+              <div class="field"><label for="m-licno">Licence no.</label><input type="text" id="m-licno"></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label for="m-licissued">Licence issued</label><div class="inp"><input type="date" id="m-licissued"></div></div>
+              <div class="field"><label for="m-licexpiry">Licence expiry <span class="hint">the date on the licence</span></label><div class="inp"><input type="date" id="m-licexpiry"></div></div>
+            </div>
+            <div class="field">
+              <label for="m-qamonths">QA interval override, months <span class="hint">0 = use the register default</span></label>
+              <input type="number" id="m-qamonths" min="0" max="120" value="0">
+            </div>
+            <div class="field checkline">
+              <label><input type="checkbox" id="m-decomm"> Decommissioned</label>
+            </div>
+            <div class="field" id="m-decomm-wrap" hidden>
+              <label for="m-decomm-on">Decommissioned on</label><div class="inp"><input type="date" id="m-decomm-on"></div>
+            </div>
+            <div class="field"><label for="m-note">Note</label><input type="text" id="m-note"></div>
+            <div class="btnrow">
+              <button class="btn primary" type="submit">Save machine</button>
+              <button class="btn ghost" type="button" id="m-reset">Clear form</button>
+            </div>
+          </form>
+        </section>
+      </div>
+      <div>
+        <section class="card">
+          <h2>Your machines</h2>
+          <div class="field inlinefield">
+            <label for="m-filter">Show</label>
+            <select id="m-filter"></select>
+          </div>
+          <p class="lookalike note" id="lookalike" hidden></p>
+          <div id="machine-list" tabindex="0" class="scrollbox"></div>
+        </section>
+      </div>
+    </div>
+
+    <section class="card" id="report-card" hidden>
+      <div class="report-head">
+        <h2 id="report-title">Compliance report</h2>
+        <div class="btnrow nomargin">
+          <button class="btn ghost" type="button" id="report-print">Print report</button>
+        </div>
+      </div>
+      <div id="report"></div>
+
+      <h3 class="subhead">Record after this visit</h3>
+      <form id="record-form" autocomplete="off">
+        <input type="hidden" id="r-machine" value="0">
+        <input type="hidden" id="r-supersedes" value="0">
+        <div class="row2">
+          <div class="field">
+            <label for="r-kind">What happened</label>
+            <select id="r-kind">
+              <option value="qa">QA test</option>
+              <option value="survey">Radiation-protection survey</option>
+              <option value="service">Service / repair</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="r-date">Date it happened</label>
+            <div class="inp"><input type="date" id="r-date"></div>
+          </div>
+        </div>
+        <div class="field" id="r-result-wrap">
+          <label for="r-result">Result</label>
+          <select id="r-result">
+            <option value="pass">Pass</option>
+            <option value="observations">Pass with observations</option>
+            <option value="fail">Fail</option>
+          </select>
+        </div>
+        <div class="field"><label for="r-agency" id="r-agency-label">AERB-authorised QA agency</label><input type="text" id="r-agency"></div>
+        <div class="field"><label for="r-ref">Report reference <span class="hint">where the paper report is kept</span></label><input type="text" id="r-ref"></div>
+        <div class="field"><label for="r-note" id="r-note-label">Note</label><input type="text" id="r-note"></div>
+        <div class="field" id="r-reason-wrap" hidden>
+          <label for="r-reason">Reason for the correction</label><input type="text" id="r-reason">
+        </div>
+        <p class="note" id="r-correct-note" hidden></p>
+        <div class="btnrow">
+          <button class="btn primary" type="submit">Add to the log</button>
+          <button class="btn ghost" type="button" id="r-cancel-correct" hidden>Cancel correction</button>
+        </div>
+      </form>
+    </section>
+  </section>
+
+  <!-- SETTINGS & DATA -->
+  <section class="tabpanel" data-panel="data" hidden>
+    <div class="cols twocol">
+      <div>
+        <section class="card">
+          <h2>Settings</h2>
+          <form id="settings-form" autocomplete="off">
+            <div class="field"><label for="s-engineer">Service engineer / organisation</label><input type="text" id="s-engineer"></div>
+            <div class="field">
+              <label for="s-qamonths">QA interval, months <span class="hint">AERB: at least once in 2 years, and after repairs</span></label>
+              <input type="number" id="s-qamonths" min="1" max="120" value="24">
+            </div>
+            <div class="field">
+              <label for="s-act">Governing Act and rules <span class="hint">editable — check current rules</span></label>
+              <textarea id="s-act" rows="3"></textarea>
+            </div>
+            <details class="assumptions">
+              <summary>Reference dose limits (AERB general limits, mSv)</summary>
+              <p class="note">These are AERB's <strong>general</strong> dose limits, shown on the report as reference for a radiation-protection survey. This tool does <strong>not</strong> measure or compute any dose. The December 2025 guide these come from is for X-ray equipment used in research, education, inspection and analysis, not medical use.</p>
+              <div class="row2">
+                <div class="field"><label for="l-wy">Worker, any one year</label><input type="number" id="l-wy" min="0" step="0.1"></div>
+                <div class="field"><label for="l-w5">Worker, any five years</label><input type="number" id="l-w5" min="0" step="0.1"></div>
+              </div>
+              <div class="row2">
+                <div class="field"><label for="l-wl">Worker, lens</label><input type="number" id="l-wl" min="0" step="0.1"></div>
+                <div class="field"><label for="l-ws">Worker, skin</label><input type="number" id="l-ws" min="0" step="0.1"></div>
+              </div>
+              <div class="row2">
+                <div class="field"><label for="l-we">Worker, hands/feet</label><input type="number" id="l-we" min="0" step="0.1"></div>
+                <div class="field"><label for="l-pub">Public, a year</label><input type="number" id="l-pub" min="0" step="0.1"></div>
+              </div>
+              <div class="row2">
+                <div class="field"><label for="l-ty">Trainee, a year</label><input type="number" id="l-ty" min="0" step="0.1"></div>
+                <div class="field"><label for="l-preg">Declared pregnancy</label><input type="number" id="l-preg" min="0" step="0.1"></div>
+              </div>
+              <div class="row2">
+                <div class="field"><label for="l-tl">Trainee, lens</label><input type="number" id="l-tl" min="0" step="0.1"></div>
+                <div class="field"><label for="l-tse">Trainee, skin &amp; extremity</label><input type="number" id="l-tse" min="0" step="0.1"></div>
+              </div>
+            </details>
+            <div class="btnrow">
+              <button class="btn primary" type="submit">Save settings</button>
+            </div>
+          </form>
+        </section>
+      </div>
+      <div>
+        <section class="card">
+          <h2>Confirm the figures</h2>
+          <p class="sub">Every compliance report is stamped <strong>DRAFT</strong> until a named person confirms the figures above against the current AERB documents. Changing any figure clears the confirmation.</p>
+          <div id="confirm-state"></div>
+          <form id="confirm-form" autocomplete="off">
+            <div class="field"><label for="c-by">Confirmed by <span class="hint">name and role</span></label><input type="text" id="c-by"></div>
+            <div class="btnrow"><button class="btn primary" type="submit">Confirm figures as checked today</button></div>
+          </form>
+        </section>
+        <section class="card">
+          <h2>Log integrity</h2>
+          <div id="verify-state"></div>
+          <p class="sub">The record log is append-only and SHA-256 hash-chained. This check re-walks the chain and names the first record that no longer matches its hash.</p>
+        </section>
+        <section class="card">
+          <h2>Export &amp; print</h2>
+          <p class="sub">CSV uses <strong>this tool&rsquo;s own</strong> column layout, not a form prescribed by AERB or e-LORA.</p>
+          <div class="btnrow">
+            <a class="btn ghost" href="api/log.csv">Record log (CSV)</a>
+            <a class="btn ghost" href="api/machines.csv">Machines (CSV)</a>
+          </div>
+        </section>
+        <section class="card">
+          <h2>Scope &amp; accuracy</h2>
+          <div class="prose">
+            <ul>
+              <li>No personnel dosimetry. Worker TLD badge doses are a separate job; this tool tracks machines, not people.</li>
+              <li>No licence validity is computed. The expiry is whatever is printed on the licence.</li>
+              <li>A unit with no QA or no survey on record reads <strong>unknown</strong>, never &ldquo;all clear&rdquo;.</li>
+              <li>It makes no network calls and does not talk to e-LORA or AERB.</li>
+              <li>It does not make a clinic or a unit compliant, licensed or safe.</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a> — free tools for small businesses. Runs on your machine; nothing is sent anywhere.</span>
+    <span id="foot-file"></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

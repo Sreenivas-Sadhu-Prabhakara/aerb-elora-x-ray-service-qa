@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>AERB e-LORA X-ray Service &amp; QA Register · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for a service engineer who maintains diagnostic X-ray units across clinics: one register per machine of its AERB e-LORA licence, its quality-assurance tests and its radiation-protection surveys, with due-date alerts and a clinic-ready, hash-chained compliance report after each service.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> X-ray Service &amp; QA <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Diagnostic radiology service &amp; QA · India</p>
+    <h1>AERB e-LORA X-ray service &amp; QA register</h1>
+    <p class="lede">A service engineer looks after diagnostic X-ray units in a dozen clinics, each with its own AERB e-LORA licence, its own quality-assurance test dates and its own survey. Spread across scattered files, one unit slips and gets decommissioned. This keeps every machine in one register, shows what is due, and prints a clinic-ready compliance report after each visit. The record log is append-only and hash-chained.</p>
+    <div class="who">
+      <span class="pill">Radiography · CT · mammography · dental · C-arm · DEXA</span>
+      <span class="pill reg">AERB e-LORA licence · QA at least every 2 years and after repairs</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>It is a register of machines, not a watcher of one machine. For each diagnostic X-ray unit you keep its make, model and serial, the clinic it is installed at, its AERB e-LORA registration and licence number, and the expiry printed on the licence. Against each unit you log, as an append-only record, every <strong>quality-assurance test</strong>, every <strong>radiation-protection survey</strong> and every <strong>service or repair</strong>. From that the tool works out four things.</p>
+
+    <p><strong>What is due.</strong> A board across all clinics, worst first: licences expiring or expired, QA tests due or overdue, surveys missing or failed. A unit is valid through the whole of its licence expiry day; it reads overdue the day after.</p>
+
+    <p><strong>When the next QA is due.</strong> AERB requires a QA test by an authorised agency at least once in two years, and again after a repair. So the next test is due two years after the last pass &mdash; <em>unless</em> the unit has been serviced since, or the last test failed, in which case a test is needed now. A unit with no QA on record is reported as <strong>unknown</strong>, never as compliant.</p>
+
+    <p><strong>A clinic-ready compliance report.</strong> After each visit you print one page per unit: its licence position, its QA position, its last survey, and the full record history behind them. It is stamped <strong>DRAFT</strong> until a named person has confirmed the governing figures against current AERB documents, so a report nobody has checked can never read as a clean bill.</p>
+
+    <p><strong>A record that cannot be quietly rewritten.</strong> The log is append-only: there is no edit and no delete. A mistake is corrected by a new entry that names the one it replaces and why, and both stay in the log, the original struck through. Every entry is linked to the one before it by a SHA-256 hash, so a data file edited outside the tool is caught &mdash; the integrity check names the first record that no longer matches its hash.</p>
+
+    <h2>Who it's for</h2>
+    <p>Service engineers and radiographic-equipment firms in <strong>India</strong> who maintain diagnostic X-ray, CT, mammography, dental, C-arm and bone-densitometry units for clinics and hospitals, and the clinics' radiation safety officers who receive the reports.</p>
+    <p>It does <strong>not</strong> track workers' personal radiation doses (TLD badges). That is a separate job about people, not machines, and this tool deliberately leaves it out.</p>
+
+    <h2>The rules it implements</h2>
+    <p>Every statutory figure sits in one file, <code>internal/svc/params.go</code>, is editable in the tool, and is annotated with its source and date. Until a named person confirms them, every report is DRAFT.</p>
+
+    <h3>The e-LORA licence</h3>
+    <p>A diagnostic X-ray unit needs an <strong>AERB licence to operate</strong>, obtained and renewed through the <strong>e-LORA</strong> system and displayed at the site. The tool takes the expiry <em>printed on the licence</em>; it never computes a validity period, because how long an AERB licence stays valid was not settled when the tool was written, and a guessed date would be worse than none.</p>
+
+    <h3>Quality assurance</h3>
+    <p>Quality-assurance tests by an AERB-authorised agency are required <strong>at least once in two years, and after repairs</strong> (AERB, Regulatory requirements for diagnostic radiology facilities, 2017). The two-year interval is the tool's default and is editable. A repair dated on or after the last QA, or a failed test, makes a QA test due at once regardless of the interval.</p>
+
+    <h3>Reference dose limits</h3>
+    <p>The compliance report carries AERB's <strong>general dose limits</strong> as reference for a radiation-protection survey. This tool does <strong>not</strong> measure or compute any dose; the figures are printed so the survey report can be read against them by the person who did the survey. The limits come from AERB's order on dose limits (Ref. CH/AERB/ITSD/125/2011/1507, 27 April 2011, under rule 15 of the Atomic Energy (Radiation Protection) Rules, 2004), as restated in the appendix of AERB safety guide AERB/RF/SG/XGE of December 2025. That guide is written for X-ray equipment used in research, education, inspection and analysis, <strong>not for medical use</strong>, so the figures are cited as AERB's general limits:</p>
+    <ul>
+      <li><strong>Worker</strong>: 20 mSv a year averaged over five consecutive years, and no more than 30 mSv in any one year; lens of the eye 150 mSv a year; skin, hands and feet 500 mSv a year.</li>
+      <li><strong>Apprentice or trainee aged 16 to 18</strong>: 6 mSv effective a year; lens 50; skin, hands and feet 150.</li>
+      <li><strong>Member of the public</strong>: 1 mSv a year.</li>
+      <li><strong>Declared pregnancy</strong>: 1 mSv to the embryo or foetus for the rest of the pregnancy.</li>
+    </ul>
+
+    <h3>The governing law</h3>
+    <p>AERB acts under the <strong>Atomic Energy (Radiation Protection) Rules, 2004</strong> and its directions under them. The <strong>SHANTI Act, 2025</strong> (assent 20 December 2025) gives AERB a statutory footing; as of December 2026 its rules were still in draft and AERB's pages still cited the 2004 rules. The tool keeps the name of the Act and rules as editable text, so you can update it when the new rules are notified.</p>
+
+    <h2>A worked example</h2>
+    <div class="note">
+      <p><strong>The numbers below are made up to show the shape of the tool. They are not a real clinic and not a recommendation.</strong> The app itself starts empty; you type in your own machines and dates.</p>
+    </div>
+    <p>Suppose a dental OPG unit at a clinic last passed its QA test on 15 February 2024, with the default two-year interval. The next QA is due <strong>15 February 2026</strong>. On 1 June 2025 the engineer replaces the X-ray tube and logs a service. Because a repair fell on or after the last QA, the board immediately shows <strong>QA needed now</strong> &mdash; not in 2026 &mdash; with the reason: &ldquo;Serviced on 2025-06-01, on or after the last QA test (2024-02-15): a QA test is required after a repair.&rdquo; A fresh QA on 3 June 2025 clears it, and the next due date becomes 3 June 2027, counted from the new test. If the engineer later relaxes the register's QA interval to three years, the 2024 test keeps its own two-year interval &mdash; a past record is never re-dated by a later setting.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre tabindex="0"># build it once, then run the binary anywhere
+go build -o aerb-elora-x-ray-service-qa .
+./aerb-elora-x-ray-service-qa
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./aerb-elora-x-ray-service-qa -addr 127.0.0.1:20754 -data ~/xray.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file, at the path given by <code>-data</code>, printed when the tool starts and shown in the interface. It holds your machines, your dates and your records. It is written with owner-only permissions (0600) and written atomically &mdash; to a temporary file in the same directory, then renamed into place &mdash; so an interrupted write cannot corrupt what you already had. An empty or unreadable file is refused on start, not opened as a new register, so a damaged file never silently wipes the log. Back it up by copying that one file.</p>
+    <p><strong>No certificate is ever uploaded or stored.</strong> Each record holds a <em>reference</em> to where the paper report is kept, in your own words. Nothing leaves your machine: the interface is embedded in the binary, the tool binds to loopback, and it makes <strong>no outbound network call of any kind</strong> &mdash; no account, no telemetry, no update check, and no connection to e-LORA or AERB.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>One register, many clinics</h3><p>Every unit you maintain, grouped by clinic, each with its e-LORA licence and its own QA interval. Two units with the same serial at one clinic are refused; two spellings of one clinic name are flagged, not silently split.</p></div>
+      <div class="feat"><h3>QA due, computed correctly</h3><p>Due two years after the last pass &mdash; or now, if the unit was serviced since or the last test failed. A unit with no QA reads unknown, never compliant.</p></div>
+      <div class="feat"><h3>Append-only, hash-chained log</h3><p>No edit, no delete, no back-dating. A correction is a new entry that supersedes the original, both kept. A SHA-256 chain catches any change made to the data file outside the tool.</p></div>
+      <div class="feat"><h3>Clinic-ready compliance report</h3><p>One printable page per unit: licence, QA and survey position plus the full record history. Stamped DRAFT until the figures are confirmed by a named person.</p></div>
+      <div class="feat"><h3>Due board across all clinics</h3><p>Licences, QA and surveys, worst first, as of any date you choose. An empty register is shown as empty, never as &ldquo;nothing due&rdquo;.</p></div>
+      <div class="feat"><h3>Spreadsheet export</h3><p>The whole log and the machine register export as CSV &mdash; in this tool's own column layout, which the file states plainly is not a form prescribed by AERB.</p></div>
+    </div>
+
+    <div class="note">
+      <p>This is a record-keeping and planning aid. It is <strong>not</strong> legal advice, it is not an AERB filing, it submits nothing on your behalf, and it is connected to no government system. It knows only what you type in. It does not make a clinic or a unit compliant, licensed or safe. Confirm every date, interval and figure with AERB and the current e-LORA system before you act on anything here.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
